@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สมุดรายรับ Felix Kid</title>
+<meta name="claude:search" content="แอปบันทึกและสรุปรายรับ มียอดรวมรายเดือนและรายปี แยกตามช่องทางรายได้ โทนพาสเทลมินิมอล Income tracker with monthly and yearly totals.">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#4a4458;--mute:#857e95;--white:#fff;--line:#eeeaf3;--pink:#ffd6e4;--mint:#cdeee0;--lav:#e4dbfa;--butter:#ffedb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--ink);font:16px/1.5 Sarabun,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 48px}
+h1,h2,.big{font-family:Mali,cursive;margin:0}
+h1{font-size:1.5rem}h2{font-size:1.1rem;margin:28px 0 10px}
+.hero{background:var(--pink);border-radius:28px;padding:20px;margin:14px 0 10px}
+.big{font-size:2.4rem;font-weight:700;overflow-wrap:anywhere}
+.duo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.duo div{border-radius:16px;padding:10px;font-size:.8rem}
+.duo b{display:block;font-size:1rem;overflow-wrap:anywhere}
+select,input,button,textarea{font:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--white);min-width:0}
+:focus-visible{outline:3px solid #9c87d8}
+button{background:var(--lav);border-color:var(--lav);font-weight:600;cursor:pointer}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form button,form .wide{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.m{display:block;width:100%;background:none;border:0;border-radius:12px;padding:7px 8px;text-align:left;font-weight:400}
+.m[aria-pressed=true]{background:var(--butter)}
+.m span{display:flex;justify-content:space-between}
+.bar{height:7px;border-radius:9px;background:var(--mint);margin-top:3px}
+small{color:var(--mute);display:block}
+.del{background:none;border-color:var(--line);padding:4px 10px;font-size:.85rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.tabs button{background:#fff;border-color:var(--line)}.tabs [aria-selected=true]{background:var(--pink)}
+.yr{display:flex;gap:6px;align-items:center}.yr input{width:88px;text-align:center}
+[hidden]{display:none!important}
+textarea{width:100%;height:90px;margin:8px 0;font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="border:0"><h1>🌷 สมุดรายรับ</h1><div class="yr"><button id="prev" aria-label="ปีก่อน">‹</button><input id="year" type="number" min="2443" max="2742" aria-label="ปี พ.ศ."><button id="next" aria-label="ปีถัดไป">›</button></div></div>
+<div class="tabs" role="tablist"><button id="t1" role="tab" aria-selected="true">รายรับ</button><button id="t2" role="tab" aria-selected="false">ภาษี</button></div>
+<div id="p1">
+<section class="hero"><div id="heroLabel"></div><div class="big" id="total"></div></section>
+<div class="duo" id="cats"></div>
+
+<h2>เพิ่มรายรับ</h2>
+<form id="f">
+<input type="date" id="d" required aria-label="วันที่">
+<input type="number" id="a" min="0.01" step="0.01" inputmode="decimal" placeholder="จำนวนเงิน (บาท)" required>
+<select id="c" class="wide" aria-label="ช่องทาง"><option>งานจ้าง</option><option>ไฟล์ดิจิทัล</option><option>Shutterstock</option></select>
+<input id="w" class="wide" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ภาษีหัก ณ ที่จ่าย (ถ้ามี)">
+<input id="n" class="wide" placeholder="ลูกค้า / ชื่องาน">
+<button>บันทึกรายรับ</button>
+</form>
+<small id="msg" role="status"></small>
+
+<h2>ยอดรายเดือน</h2><div id="months"></div>
+<h2 id="listTitle"></h2><div id="list"></div>
+<h2>เทียบรายปี</h2><div id="years"></div>
+
+</div>
+<div id="p2" hidden>
+<section class="hero" style="background:var(--lav)"><div id="taxLabel"></div><div class="big" id="tax"></div><div id="due"></div></section>
+<label>ค่าลดหย่อนเพิ่มเติม นอกจากส่วนตัว 60,000 (บาท)<br><input id="x" type="number" min="0" inputmode="decimal" placeholder="0"></label>
+<h2>วิธีคิด</h2><div id="calc"></div>
+<h2>ภาษีตามหมวด</h2><div id="tcat"></div>
+<small>ประมาณการด้วยอัตราปีภาษี 2569 โดยถือว่าทุกหมวดเป็นเงินได้ 40(2) และเป็นผู้มีเงินได้คนเดียว ภาษีรายหมวดแบ่งตามสัดส่วนรายรับ ไฟล์ดิจิทัลและ Shutterstock อาจเป็นเงินได้ประเภทอื่น ควรตรวจกับกรมสรรพากรหรือนักบัญชีก่อนยื่น</small>
+</div>
+<h2>บันทึกเป็น PDF</h2>
+<div class="yr"><select id="what" style="flex:1" aria-label="เนื้อหา PDF"><option value="1">สรุปรายรับ</option><option value="2">สรุปภาษี</option><option value="3">ทั้งสองอย่าง (ไฟล์เดียว)</option></select><button id="pdf">บันทึก PDF</button></div>
+<small id="pmsg" role="status"></small>
+<h2>สำรองข้อมูล</h2>
+<small>ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้ ควรสำรองไว้เป็นระยะ</small>
+<textarea id="bk" placeholder="ข้อความสำรอง" aria-label="ข้อความสำรอง"></textarea>
+<button id="ex">สร้างข้อความสำรอง</button> <button id="im">กู้คืน (เพิ่มจากข้อความ)</button>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),KEY='fk-income';
+const MN=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const CATS=[['งานจ้าง','--mint'],['ไฟล์ดิจิทัล','--lav'],['Shutterstock','--butter']];
+let data=[],readOK=true;
+try{data=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){readOK=false}
+const now=new Date();
+const today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let year=today.slice(0,4),month=+today.slice(5,7)-1;
+const baht=v=>'฿'+v.toLocaleString('th-TH',{maximumFractionDigits:2});
+const sum=l=>l.reduce((s,x)=>s+Math.round(x.a*100),0)/100;
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+function save(){try{if(!readOK)throw 0;localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$('msg').textContent='บันทึกลงเครื่องไม่ได้ กรุณาคัดลอกข้อความสำรองเก็บไว้'}}
+function render(){
+  const ys=[...new Set([today.slice(0,4),year,...data.map(x=>x.d.slice(0,4))])].sort().reverse();
+  $('year').value=+year+543;
+  renderTax();
+  const inY=data.filter(x=>x.d.startsWith(year));
+  $('heroLabel').textContent='รายรับรวมปี '+(+year+543);
+  $('total').textContent=baht(sum(inY));
+  $('cats').replaceChildren(...CATS.map(([c,col])=>{const e=el('div',c);e.style.background=`var(${col})`;e.append(el('b',baht(sum(inY.filter(x=>x.c===c)))));return e}));
+  const per=MN.map((_,i)=>inY.filter(x=>+x.d.slice(5,7)===i+1)),max=Math.max(1,...per.map(sum));
+  $('months').replaceChildren(...per.map((l,i)=>{
+    const b=el('button',null,'m'),s=el('span'),bar=el('div',null,'bar');
+    s.append(el('span',MN[i]),el('b',baht(sum(l))));
+    bar.style.width=sum(l)/max*100+'%';
+    b.append(s,bar);b.setAttribute('aria-pressed',i===month);
+    b.onclick=()=>{month=i;render()};return b}));
+  $('listTitle').textContent='รายการเดือน '+MN[month];
+  const items=per[month].slice().sort((a,b)=>b.d.localeCompare(a.d));
+  $('list').replaceChildren(...items.map(x=>{
+    const r=el('div',null,'row'),l=el('div',x.n||x.c),del=el('button','ลบ','del');
+    l.append(el('small',`${+x.d.slice(8)} ${MN[month]} · ${x.c}`));
+    const right=el('div');right.append(el('b',baht(x.a)+' '),del);
+    del.onclick=()=>{if(del.textContent==='ลบ'){del.textContent='ยืนยันลบ';return}data=data.filter(y=>y!==x);save();render()};
+    r.append(l,right);return r}));
+  if(!items.length)$('list').append(el('small','เดือนนี้ยังไม่มีรายการ เพิ่มจากช่องด้านบนได้เลย'));
+  $('years').replaceChildren(...ys.map(y=>{const r=el('div',null,'row');r.append(el('span','พ.ศ. '+(+y+543)),el('b',baht(sum(data.filter(x=>x.d.startsWith(y))))));return r}));
+}
+$('d').value=today;
+function go(y){if(!(y>=1900&&y<=2199)){render();return}year=String(y);$('d').value=year===today.slice(0,4)?today:year+'-01-01';render()}
+$('year').onchange=e=>go(e.target.value-543);
+$('prev').onclick=()=>go(+year-1);$('next').onclick=()=>go(+year+1);
+[1,2].forEach(i=>$('t'+i).onclick=()=>[1,2].forEach(j=>{$('p'+j).hidden=i!==j;$('t'+j).setAttribute('aria-selected',i===j)}));
+let extra={};try{extra=JSON.parse(localStorage.getItem(KEY+'-x'))||{}}catch(e){}
+$('x').oninput=e=>{extra[year]=+e.target.value||0;try{localStorage.setItem(KEY+'-x',JSON.stringify(extra))}catch(e){}renderTax()};
+function taxOf(){
+  const list=data.filter(x=>x.d.startsWith(year)),gross=sum(list);
+  const exp=Math.min(gross*.5,1e5),ded=6e4+Math.max(0,extra[year]||0),net=Math.max(0,gross-exp-ded);
+  let t1=0,low=0;
+  for(const[top,r]of[[15e4,0],[3e5,.05],[5e5,.1],[75e4,.15],[1e6,.2],[2e6,.25],[5e6,.3],[Infinity,.35]]){t1+=Math.max(0,Math.min(net,top)-low)*r;low=top}
+  let t2=gross>=12e4?gross*.005:0;if(t2<=5000)t2=0;
+  const tax=Math.max(t1,t2),wht=list.reduce((s,x)=>s+(x.w||0),0);
+  const cats=CATS.map(([c])=>{const l=list.filter(x=>x.c===c),inc=sum(l);return{c,inc,tax:gross?tax*inc/gross:0,wht:l.reduce((s,x)=>s+(x.w||0),0)}});
+  return{gross,tax,wht,cats,steps:[['รายรับรวม',gross],['หักค่าใช้จ่ายเหมา',exp],['หักค่าลดหย่อน',ded],['เงินได้สุทธิ',net],['ภาษีตามขั้นบันได',t1],['ภาษีขั้นต่ำ 0.5%',t2]]};
+}
+const dueText=t=>(t.tax>=t.wht?'ต้องจ่ายเพิ่ม ':'ขอคืนได้ ')+baht(Math.abs(t.tax-t.wht));
+const line=(a,b,sub)=>{const r=el('div',null,'row'),l=el('div',a);if(sub)l.append(el('small',sub));r.append(l,el('b',b));return r};
+function renderTax(){
+  const t=taxOf();
+  $('taxLabel').textContent='ภาษีประมาณการปี '+(+year+543);
+  $('tax').textContent=baht(t.tax);
+  $('due').textContent='หัก ณ ที่จ่ายแล้ว '+baht(t.wht)+' · '+dueText(t);
+  if(document.activeElement!==$('x'))$('x').value=extra[year]||'';
+  $('calc').replaceChildren(...t.steps.map(([a,b])=>line(a,baht(b))));
+  $('tcat').replaceChildren(...t.cats.map(c=>line(c.c,baht(c.tax),'รายรับ '+baht(c.inc)+' · ถูกหัก '+baht(c.wht))));
+}
+function page(title,head,rows){
+  const c=document.createElement('canvas');c.width=1240;c.height=1754;const g=c.getContext('2d');
+  const box=(y,h,col)=>{g.fillStyle=col;g.fillRect(90,y,1060,h)};
+  const text=(s,x,y,font,al)=>{g.fillStyle='#4a4458';g.font=font;g.textAlign=al||'left';g.fillText(s,x,y)};
+  g.fillStyle='#fff';g.fillRect(0,0,1240,1754);
+  box(80,190,'#ffd6e4');text('Felix Kid',120,145,'500 30px Mali');text(title,120,220,'700 50px Mali');
+  let y=340;
+  rows.forEach(([a,b,col],i)=>{if(i===0&&head){box(y-48,70,'#e4dbfa');text(head[0],120,y,'600 30px Sarabun');text(head[1],1120,y,'600 30px Sarabun','right');y+=72}
+    if(col)box(y-46,66,col);text(a,120,y,'400 30px Sarabun');text(b,1120,y,'600 30px Sarabun','right');g.fillStyle='#eeeaf3';g.fillRect(90,y+20,1060,2);y+=66});
+  text('ออกเอกสารวันที่ '+new Date().toLocaleDateString('th-TH',{dateStyle:'long'}),120,1690,'400 24px Sarabun');
+  return c;
+}
+$('pdf').onclick=async()=>{
+  const m=$('pmsg');m.textContent='กำลังสร้าง PDF…';
+  try{
+    await Promise.all(['500 30px Mali','700 50px Mali','400 30px Sarabun','600 30px Sarabun'].map(f=>document.fonts.load(f,'กA1'))).catch(()=>{});
+    const t=taxOf(),be=+year+543,w=+$('what').value,pages=[];
+    const inY=data.filter(x=>x.d.startsWith(year));
+    if(w&1)pages.push(page('สรุปรายรับ ปี '+be,['เดือน / หมวด','จำนวนเงิน'],[...MN.map((n,i)=>[n,baht(sum(inY.filter(x=>+x.d.slice(5,7)===i+1)))]),...t.cats.map(c=>[c.c,baht(c.inc),'#cdeee0']),['รวมทั้งปี',baht(t.gross),'#ffedb5']]));
+    if(w&2)pages.push(page('สรุปภาษี (ประมาณการ) ปี '+be,['รายการ','จำนวนเงิน'],[...t.steps.map(([a,b])=>[a,baht(b)]),...t.cats.map(c=>['ภาษีส่วนของ'+c.c,baht(c.tax),'#cdeee0']),['ภาษีรวม',baht(t.tax),'#ffedb5'],['ถูกหัก ณ ที่จ่ายแล้ว',baht(t.wht)],[t.tax>=t.wht?'ต้องจ่ายเพิ่ม':'ขอคืนได้',baht(Math.abs(t.tax-t.wht)),'#ffedb5'],['คิดแบบ 40(2) อัตราปีภาษี 2569 ควรตรวจก่อนยื่น','']]));
+    const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
+    pages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)});
+    const filename=`felixkid-${['income','tax','summary'][w-1]}-${be}.pdf`;
+    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    if(dl)await dl.save({filename,data:doc.output('blob')});else doc.save(filename);
+    m.textContent='สร้าง PDF แล้ว';
+  }catch(e){m.textContent='ยังบันทึก PDF ไม่ได้ ลองกดอีกครั้ง'}
+};
+$('f').onsubmit=e=>{e.preventDefault();const d=$('d').value;
+  data.push({d,w:+$('w').value||0,a:+$('a').value,c:$('c').value,n:$('n').value.trim()});
+  year=d.slice(0,4);month=+d.slice(5,7)-1;
+  $('msg').textContent='บันทึกแล้ว';save();$('a').value=$('n').value=$('w').value='';render()};
+$('ex').onclick=()=>{$('bk').value=JSON.stringify(data);$('bk').select()};
+$('im').onclick=()=>{try{
+  const list=JSON.parse($('bk').value);
+  if(!list.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.a>0))throw 0;
+  const seen=new Set(data.map(x=>JSON.stringify(x)));
+  data.push(...list.filter(x=>!seen.has(JSON.stringify(x))));
+  $('msg').textContent='กู้คืนแล้ว';save();render();
+}catch(e){$('msg').textContent='ข้อความสำรองไม่ถูกต้อง'}};
+render();
+</script>
+</body>
+</html>
